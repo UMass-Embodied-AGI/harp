@@ -10,12 +10,12 @@
 #   --submit   build batches and submit one SLURM array per model
 #
 # Env knobs:
-#   MODELS          comma list (default: act,diffusion,pi0,pi05,smolvla)
+#   MODELS          comma list (default: act,diffusion,pi0,smolvla)
 #   PER_BATCH       episodes per batch file / array task (default: 37)
 #   PARALLEL        concurrent episodes per GPU, one policy server each (default: 2)
 #   VIDEO           1 = save episode videos (default: 1)
 #   CONC_PER_MODEL  SLURM array concurrency per model (default: 2, so at most
-#                   2 x 5 models = 10 GPU jobs at once)
+#                   2 x 4 models = 8 GPU jobs at once)
 #   JOB_TIME        SLURM --time per array task (default: 20:00:00)
 #   T37_SBATCH_ARGS extra sbatch arguments, e.g. "-p <partition> --exclude=<nodes>"
 # --constraint comes from scripts/vla_train37/gpu_guard.py, which reads the
@@ -32,7 +32,7 @@ if [[ -f scripts/env.local.sh ]]; then
   source scripts/env.local.sh
   set +a
 fi
-MODELS="${MODELS:-act,diffusion,pi0,pi05,smolvla}"
+MODELS="${MODELS:-act,diffusion,pi0,smolvla}"
 PER_BATCH="${PER_BATCH:-37}"; PARALLEL="${PARALLEL:-2}"
 CONC="${CONC_PER_MODEL:-2}"; VIDEO="${VIDEO:-1}"
 read -r -a SBATCH_EXTRA <<< "${T37_SBATCH_ARGS:-}"

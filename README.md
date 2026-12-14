@@ -138,8 +138,9 @@ for how to create them.
 
 ### Downloads
 
-Everything below is public and ungated, so no Hugging Face login or token is
-needed.
+The asset pack and released checkpoint repos are public and can be downloaded
+without a Hugging Face login. π0 evaluation has an additional gated tokenizer
+dependency; see below.
 
 1. **Asset pack (required).** The Hugging Face dataset
    [`zhouqh/harp-bench-assets`](https://huggingface.co/datasets/zhouqh/harp-bench-assets)
@@ -154,15 +155,26 @@ needed.
    The pack is self-contained and ships a `manifest.json` with a SHA-256 for
    every file. Its dataset card lists per-asset provenance and licensing.
 
-2. **Released baseline checkpoints (for VLA evaluation).** These are the
-   Hugging Face model repos `zimplex/harp-vla-train37-{act,diffusion,pi0,pi05,smolvla}`.
+2. **Released baseline checkpoints (for VLA evaluation).** Four checkpoints
+   are available on Hugging Face:
+
+   | Model key | Checkpoint repo |
+   |---|---|
+   | `act` | [zhouqh/harp-bench-act](https://huggingface.co/zhouqh/harp-bench-act) |
+   | `diffusion` | [zhouqh/harp-bench-diffusion-policy](https://huggingface.co/zhouqh/harp-bench-diffusion-policy) |
+   | `pi0` | [zhouqh/harp-bench-pi0](https://huggingface.co/zhouqh/harp-bench-pi0) |
+   | `smolvla` | [zhouqh/harp-bench-smolvla](https://huggingface.co/zhouqh/harp-bench-smolvla) |
+
+   π0.5 (`pi05`) is not included in this release. Evaluation still supports
+   locally supplied π0.5 checkpoints.
+
    Run [`scripts/vla_train37/fetch_ckpts.py`](scripts/vla_train37/fetch_ckpts.py)
    with the LeRobot environment's interpreter, which already has
    `huggingface_hub`:
 
    ```bash
    source scripts/env.sh
-   "$LEROBOT_PY" scripts/vla_train37/fetch_ckpts.py                  # all five
+   "$LEROBOT_PY" scripts/vla_train37/fetch_ckpts.py                  # all four
    "$LEROBOT_PY" scripts/vla_train37/fetch_ckpts.py --models act,pi0 # a subset
    ```
 
@@ -172,14 +184,22 @@ needed.
    whose training-machine paths point at public Hugging Face model ids.
    `--root DIR` puts both trees somewhere other than `checkpoints/`.
 
+   **π0 evaluation:** request access to
+   [google/paligemma-3b-pt-224](https://huggingface.co/google/paligemma-3b-pt-224)
+   and run `hf auth login` with the approved account in the policy-server
+   environment. Its tokenizer is gated even though the π0 checkpoint is public.
+
 3. **LeRobot source (for training or serving the baselines).**
 
    ```bash
    git submodule update --init --recursive   # baseline/lerobot
    ```
 
-The LeRobot training datasets are not published as a download. To train,
-record your own demos with the scripted experts; see
+The raw demonstrations used for these checkpoints are available at
+[zhouqh/harp_vla_data](https://huggingface.co/datasets/zhouqh/harp_vla_data);
+each checkpoint's `training_provenance.json` pins the source revision.
+The converted LeRobot training dataset is not published as a separate download.
+For recording and conversion, see
 [portable data collection](docs/collect-data-portable.md).
 
 ## Quick start
@@ -289,8 +309,10 @@ large collections ([cluster guide](docs/cluster.md)).
 
 ## Baselines
 
-The released baselines are LeRobot policies: **ACT**, **LeRobot Diffusion**,
-**pi0**, **pi0.5**, and **SmolVLA**. They are trained with `scripts/finetune.sh`
+The supported baselines are LeRobot policies: **ACT**, **LeRobot Diffusion**,
+**pi0**, **pi0.5**, and **SmolVLA**. Public checkpoints are available for ACT,
+Diffusion, pi0 and SmolVLA; pi0.5 is not included in this release. They are
+trained with `scripts/finetune.sh`
 (which dispatches to `finetune_lerobot.sh` for ACT/Diffusion and
 `finetune_lerobot_v2.sh` for pi0/pi0.5/SmolVLA) and served by
 [`baseline/servers/lerobot_server.py`](baseline/servers/lerobot_server.py);

@@ -42,9 +42,13 @@ On a SLURM cluster, `scripts/eval.sbatch` wraps the same command; see the
 
 ## Evaluate the released checkpoints on an eval set
 
-`scripts/vla_train37/` evaluates the five released checkpoints (`act`,
-`diffusion`, `pi0`, `pi05`, `smolvla`) on an eval-set manifest with NYX
-rendering:
+`scripts/vla_train37/` evaluates the four released checkpoints (`act`,
+`diffusion`, `pi0`, `smolvla`) on an eval-set manifest with NYX rendering.
+See [checkpoint downloads](../README.md#downloads) for the public repos and
+π0's gated PaliGemma tokenizer dependency. π0.5 (`pi05`) is not included in
+this release; locally supplied checkpoints remain supported via an explicit
+`MODELS=pi05` and `TRAIN37_CKPT_ROOT` pointing to a directory containing
+`pi05/`.
 
 ```bash
 source scripts/env.sh
@@ -59,7 +63,7 @@ python scripts/vla_train37/summarize.py data/vla_train37_eval/<run_name>
 
 Without `--local`, `launch_full.sh` only builds the batches and prints the
 SLURM commands; `--submit` submits them ([cluster guide](cluster.md#vla-baselines)).
-Environment knobs: `MODELS` (default all five), `PER_BATCH` (episodes per
+Environment knobs: `MODELS` (default all four), `PER_BATCH` (episodes per
 batch file, default 37), `PARALLEL` (concurrent episodes per GPU, one policy
 server each, default 2) and `VIDEO` (default 1).
 

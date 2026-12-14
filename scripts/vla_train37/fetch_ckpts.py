@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Download zimplex/harp-vla-train37-* checkpoints, verify SHA256SUMS, and
+"""Download the public HARP-Bench checkpoints, verify SHA256SUMS, and
 build an eval view whose training-machine paths are remapped to HF ids.
 
 Run it with an interpreter that has ``huggingface_hub`` (the LeRobot env):
 ``"$LEROBOT_PY" scripts/vla_train37/fetch_ckpts.py [--root DIR] [--models act,pi0]``.
-The repos are public; no login is needed.
+The checkpoint repos are public; no login is needed to download them.
+Pi0 evaluation also needs authorized access to google/paligemma-3b-pt-224.
+Pi0.5 is not included in this release.
 
   checkpoints/train37/<model>/       pristine HF snapshot
   checkpoints/train37_eval/<model>/  symlinks + patched JSON (what servers load)
@@ -17,7 +19,12 @@ from pathlib import Path
 
 from huggingface_hub import snapshot_download
 
-MODELS = ["act", "diffusion", "pi0", "pi05", "smolvla"]
+MODEL_REPOS = {
+    "act": "zhouqh/harp-bench-act",
+    "diffusion": "zhouqh/harp-bench-diffusion-policy",
+    "pi0": "zhouqh/harp-bench-pi0",
+    "smolvla": "zhouqh/harp-bench-smolvla",
+}
 SMOLVLM = "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
 # Some checkpoint JSON configs still name absolute paths from the machine the
 # models were trained on (under /mnt/lustre). Those paths do not exist
@@ -50,12 +57,17 @@ def remap(obj, hits):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="checkpoints")
-    ap.add_argument("--models", default=",".join(MODELS))
+    ap.add_argument("--models", default=",".join(MODEL_REPOS),
+                    help="comma-separated public models: %(default)s")
     args = ap.parse_args()
+    models = [m.strip() for m in args.models.split(",")]
+    if any(m not in MODEL_REPOS for m in models):
+        ap.error("--models must contain only " + ",".join(MODEL_REPOS)
+                 + "; pi05 is not included in this release")
     root = Path(args.root)
-    for m in args.models.split(","):
+    for m in models:
         src = root / "train37" / m
-        snapshot_download(f"zimplex/harp-vla-train37-{m}", local_dir=src)
+        snapshot_download(MODEL_REPOS[m], local_dir=src)
         bad = []
         for line in (src / "SHA256SUMS").read_text().splitlines():
             digest, name = line.split(maxsplit=1)

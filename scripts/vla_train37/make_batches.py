@@ -2,7 +2,7 @@
 """Build run_batch.py batch files from eval-set rows.
 
   make_batches.py --rows <jsonl> --run-dir data/vla_train37_eval/<run> \
-      --models act,diffusion,pi0,pi05,smolvla [--select task:seed,...] \
+      --models act,diffusion,pi0,smolvla [--select task:seed,...] \
       [--per-batch 5] [--video]
 
 Rows use the eval-set schema (task, seed, config_overrides, action_substeps).
@@ -38,7 +38,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", required=True)
     ap.add_argument("--run-dir", required=True)
-    ap.add_argument("--models", default="act,diffusion,pi0,pi05,smolvla")
+    ap.add_argument("--models", default="act,diffusion,pi0,smolvla")
     ap.add_argument("--select", default=None, help="comma list of task:seed to keep")
     ap.add_argument("--per-batch", type=int, default=5)
     ap.add_argument("--max-steps", type=int, default=None)
